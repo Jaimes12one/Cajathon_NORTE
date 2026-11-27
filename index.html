@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norte · Prototipo NEG-03 · Cajathon 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@400;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#f5220f;--red-d:#b8180b;--black:#161616;--paper:#000;--dark2:#2e2e2e;--rule:#262626;
+  --ink:#f2f2f2;--ink2:#bdbdbd;--grey:#8c8c8c;--ok:#2fbf71;--warn:#f5b301;--info:#5b9dff;
+  --f-display:"Chakra Petch","Inter",Arial,sans-serif;--f-body:"Inter","Helvetica Neue",Arial,sans-serif;--f-mono:"Space Mono",ui-monospace,Menlo,monospace;
+  --gut:clamp(16px,4vw,56px);
+}
+*{box-sizing:border-box;border-radius:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1}
+h2{font-size:28px;line-height:1.15}
+h3{font-size:20px;line-height:1.2}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.label{font:700 12px/1.3 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--grey)}
+.mono{font-family:var(--f-mono);font-weight:700}
+.rule-red{width:24px;height:4px;background:var(--red);margin:12px 0 0}
+.btn{font:700 13px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;border:0;padding:12px 18px;cursor:pointer;min-height:44px;white-space:nowrap}
+.btn-primary{background:var(--red);color:#000}
+.btn-primary:hover{background:var(--red-d);color:#fff}
+.btn-secondary{background:var(--black);color:#fff;border:1px solid var(--dark2)}
+.btn-secondary:hover{background:var(--dark2)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.card{background:var(--black);border:1px solid var(--rule)}
+.pad{padding:20px}
+.tag{display:inline-block;font:700 12px/1 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--grey);color:var(--ink2);padding:5px 8px}
+.tag.dash{border-style:dashed}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+.tag.warn{border-color:var(--warn);color:var(--warn)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:#000;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:20px;padding:10px var(--gut);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font:700 22px var(--f-display);letter-spacing:-.01em}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{font:700 12px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--grey);text-decoration:none;padding:12px 12px;border-bottom:2px solid transparent;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--red)}
+.top .sp{flex:1}
+.role{display:flex;border:1px solid var(--dark2)}
+.role button{background:var(--black);border:0;font:700 12px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);padding:10px 12px;cursor:pointer;min-height:44px}
+.role button[aria-pressed=true]{background:var(--dark2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+
+main{padding:32px var(--gut) 72px;max-width:1360px;margin:0 auto}
+.head{margin-bottom:24px;display:flex;justify-content:space-between;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.head p{color:var(--ink2);max-width:62ch;margin-top:10px}
+.view{display:none}.view.on{display:block}
+
+/* risk + priority */
+.risk{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;border:1px solid;padding:5px 8px;background:transparent;white-space:nowrap}
+.r-alto{color:var(--red);border-color:var(--red)}
+.r-medio{color:var(--warn);border-color:var(--warn)}
+.r-bajo{color:var(--ok);border-color:var(--ok)}
+.r-sin{color:var(--grey);border-color:var(--grey)}
+.prio{font:700 14px var(--f-mono);color:var(--red);white-space:nowrap}
+.prio.off{color:var(--grey)}
+
+/* cartera */
+.bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font:700 12px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;background:var(--black);color:var(--ink2);border:1px solid var(--dark2);padding:9px 12px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--dark2);color:var(--ink);border-color:var(--ink2)}
+.cap{display:flex;gap:12px;align-items:center}
+input[type=range]{accent-color:var(--red);width:160px;height:28px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th{font:700 12px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--grey);text-align:left;padding:12px 14px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:14px;border-bottom:1px solid var(--rule);vertical-align:middle;font-size:15px}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#1c1c1c}
+tr.row.sel td{background:var(--dark2)}
+tr.row.sel td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.nm b{font-weight:800}
+.nm span{display:block;color:var(--grey);font-size:13px}
+.why{color:var(--ink2);max-width:34ch}
+.fl{font:700 12px var(--f-mono);letter-spacing:.05em;text-transform:uppercase}
+.fl.ok{color:var(--ok)}.fl.warn{color:var(--warn)}
+.note{color:var(--grey);font-size:14px;margin-top:12px}
+
+/* ficha */
+.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+@media(max-width:960px){.grid2{grid-template-columns:1fr}}
+.fhead{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.claims{list-style:none;margin:0;padding:0}
+.claims li{padding:14px 0;border-bottom:1px solid var(--rule)}
+.claims li:last-child{border-bottom:0}
+.ref{font:700 12px var(--f-mono);color:var(--info);background:none;border:0;border-bottom:1px dotted var(--info);padding:2px 0;margin-left:8px;cursor:help}
+.ref:hover,.ref:focus-visible{background:#0e1a2e}
+.vacio{border:1px dashed var(--grey);padding:12px 14px;margin:10px 0;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.vacio .label{color:var(--ink2)}
+.vacio small{color:var(--grey);font-size:14px}
+.src{position:fixed;z-index:50;max-width:340px;background:#0b0b0b;border:1px solid var(--info);padding:12px 14px;font-size:14px;pointer-events:none;display:none}
+.src .label{color:var(--info);display:block;margin-bottom:6px}
+.src q{display:block;color:var(--ink);quotes:none}
+.bignum{font:700 44px/1 var(--f-display);letter-spacing:-.02em}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--ink2)}
+.reasons{margin:12px 0 0;padding:0;list-style:none}
+.reasons li{padding:8px 0 8px 22px;position:relative;color:var(--ink2)}
+.reasons li:before{content:"→";position:absolute;left:0;color:var(--red);font-family:var(--f-mono)}
+.vlog{margin-top:14px;border:1px solid var(--rule);padding:12px 14px;font-size:14px;color:var(--ink2);display:none}
+.vlog b{color:var(--red);font-family:var(--f-mono);font-size:12px;letter-spacing:.05em}
+.sect{margin-top:20px}
+.sect>.label{margin-bottom:8px;display:block}
+
+/* aprobaciones */
+.act-list{display:flex;flex-direction:column}
+.act{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);padding:14px 16px;cursor:pointer;min-height:56px}
+.act:hover{background:#1c1c1c}
+.act[aria-pressed=true]{background:var(--dark2);box-shadow:inset 3px 0 0 var(--red)}
+.act small{display:block;color:var(--grey);font-size:13px}
+.panel-act{box-shadow:4px 4px 0 var(--red)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+select{background:var(--black);color:var(--ink);border:1px solid var(--dark2);font:inherit;padding:10px 12px;min-height:44px}
+.tl{list-style:none;margin:16px 0 0;padding:0}
+.tl li{position:relative;padding:0 0 18px 34px;color:var(--grey)}
+.tl li:before{content:"";position:absolute;left:8px;top:22px;bottom:0;width:2px;background:var(--rule)}
+.tl li:last-child:before{display:none}
+.tl li .dot{position:absolute;left:0;top:2px;width:18px;height:18px;border:2px solid var(--grey);font:700 11px/14px var(--f-mono);text-align:center}
+.tl li.done{color:var(--ink)}
+.tl li.done .dot{border-color:var(--ok);color:var(--ok)}
+.tl li.rej .dot{border-color:var(--red);color:var(--red)}
+.tl li small{display:block;color:var(--grey);font-size:13px}
+.flash{border:1px solid var(--ok);color:var(--ok);padding:12px 14px;margin-top:16px;font-size:15px}
+
+/* resultados */
+.cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}
+@media(max-width:960px){.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cards4{grid-template-columns:1fr}}
+.metric .bignum{margin:10px 0 6px}
+.metric p{color:var(--ink2);font-size:14px}
+.sim{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px}
+@media(max-width:960px){.sim{grid-template-columns:1fr}}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.field label{color:var(--ink2);font-size:15px}
+.field input{width:100px;background:#000;color:var(--ink);border:1px solid var(--dark2);font:700 14px var(--f-mono);padding:9px 10px;text-align:right;min-height:40px}
+.hbar{margin:12px 0}
+.hbar .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;color:var(--ink2)}
+.hbar .b{height:22px;background:var(--rule)}
+.hbar .b i{display:block;height:100%}
+table.sc{min-width:0}
+table.sc td,table.sc th{padding:10px 10px}
+.hl{color:var(--red)}
+
+/* móvil */
+.phone-wrap{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:340px;border:2px solid var(--dark2);background:#000;padding:14px;box-shadow:4px 4px 0 var(--red);max-width:100%}
+.phone .bar2{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mbtn{width:100%;min-height:48px;margin-top:10px}
+.phone .card{margin-top:10px}
+.mini{font-size:16px}
+.foot{border-top:1px solid var(--rule);padding:20px var(--gut);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot .label{color:var(--grey)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span id="logo"></span><b>Norte</b></div>
+  <nav aria-label="Secciones">
+    <a href="#cartera" data-r="cartera">/cartera</a>
+    <a href="#fichas" data-r="fichas">/fichas</a>
+    <a href="#aprobaciones" data-r="aprobaciones">/aprobaciones</a>
+    <a href="#resultados" data-r="resultados">/resultados</a>
+    <a href="#movil" data-r="movil">/móvil</a>
+  </nav>
+  <div class="sp"></div>
+  <span class="tag">Datos sintéticos</span>
+  <div class="role" role="group" aria-label="Rol del usuario">
+    <button id="r-sup" aria-pressed="true">Supervisor</button>
+    <button id="r-ana" aria-pressed="false">Analista</button>
+  </div>
+</header>
+
+<main>
+  <!-- CARTERA -->
+  <section class="view" id="v-cartera" aria-labelledby="t-cartera">
+    <div class="head">
+      <div>
+        <span class="label">/cartera</span>
+        <h1 id="t-cartera">Atiende primero a estos <span id="kcount">3</span> clientes</h1>
+        <div class="rule-red"></div>
+        <p>Cartera heredada de Marlene Quispe y de otra cartera sin captura de salida. Se muestran 8 clientes de una cartera sintética de 250. Norte sugiere, el supervisor aprueba y el analista ejecuta.</p>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="chips" role="group" aria-label="Filtrar por traspaso">
+        <span class="label">Traspaso</span>
+        <button class="chip" data-f="todos" aria-pressed="true">Todos</button>
+        <button class="chip" data-f="PLANIFICADO" aria-pressed="false">Planificado</button>
+        <button class="chip" data-f="ABRUPTO" aria-pressed="false">Abrupto</button>
+      </div>
+      <div class="cap">
+        <label class="label" for="k">Visitas disponibles esta semana</label>
+        <input type="range" id="k" min="1" max="8" value="3">
+        <span class="mono" id="kval">3</span>
+      </div>
+    </div>
+    <div class="card tbl-wrap">
+      <table>
+        <thead><tr><th>Prioridad</th><th>Cliente</th><th>Traspaso</th><th>Riesgo</th><th>Motivo principal</th><th>Renovación</th><th>Ficha</th><th></th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <p class="note">Orden por valor en riesgo = probabilidad de desvinculación × saldo, con más peso si la renovación es en 30 días o menos o hay un reclamo abierto. Cálculo por código, no por el modelo de lenguaje.</p>
+  </section>
+
+  <!-- FICHAS -->
+  <section class="view" id="v-fichas" aria-labelledby="t-fichas">
+    <div id="ficha"></div>
+  </section>
+
+  <!-- APROBACIONES -->
+  <section class="view" id="v-aprobaciones" aria-labelledby="t-aprob">
+    <div class="head">
+      <div>
+        <span class="label">/aprobaciones</span>
+        <h1 id="t-aprob">Revisa y aprueba este contacto</h1>
+        <div class="rule-red"></div>
+        <p>Cada acción llega con su motivo y su evidencia. El supervisor aprueba; el analista registra qué hizo y cómo respondió el cliente. Norte no contacta al cliente sin el analista.</p>
+      </div>
+    </div>
+    <div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,3fr)">
+      <div class="card"><div class="pad" style="padding-bottom:8px"><span class="label">/acciones sugeridas</span></div><div class="act-list" id="acts"></div></div>
+      <div id="apanel"></div>
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section class="view" id="v-resultados" aria-labelledby="t-res">
+    <div class="head">
+      <div>
+        <span class="label">/resultados</span>
+        <h1 id="t-res">Qué está pasando con la cartera</h1>
+        <div class="rule-red"></div>
+        <p>Panel del supervisor. Las cifras de seguimiento se mueven con lo que apruebes y registres en este prototipo; el resto es simulación con supuestos editables.</p>
+      </div>
+      <span class="tag">Datos sintéticos · simulación</span>
+    </div>
+    <div class="cards4" id="cards4"></div>
+    <div class="sim">
+      <div class="card pad">
+        <span class="label">/simulador · supuestos editables</span>
+        <h3 style="margin:8px 0 12px">Escenario</h3>
+        <div class="chips" role="group" aria-label="Escenario" id="scn" style="margin-bottom:12px"></div>
+        <div id="fields"></div>
+        <p class="note">Cartera de 250 clientes y ~31 visitas al mes (≈ 93 en la ventana de 90 días). Supuestos a calibrar con Caja; no son datos de Caja Trujillo.</p>
+      </div>
+      <div class="card pad">
+        <span class="label">/impacto simulado · ventana de 90 días</span>
+        <div id="simout"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÓVIL -->
+  <section class="view" id="v-movil" aria-labelledby="t-mov">
+    <div class="head">
+      <div>
+        <span class="label">/móvil</span>
+        <h1 id="t-mov">Vista de campo</h1>
+        <div class="rule-red"></div>
+        <p>Así se vería la ficha en el celular del analista durante la visita. No está construida: es una maqueta rotulada.</p>
+      </div>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone" id="phone"></div>
+      <div class="card pad" style="max-width:440px">
+        <span class="label">/qué muestra la maqueta</span>
+        <ul class="reasons">
+          <li>Lo esencial de la ficha antes de entrar a la visita.</li>
+          <li>Botones de 44 px o más y texto de 16 px para uso en campo.</li>
+          <li>La operación sin conexión queda fuera del prototipo.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="label">Norte × Cajathon 2026 · Equipo Opportunities · NEG-03</span>
+  <span class="label">Datos sintéticos · Sin sistemas reales · Prototipo conceptual</span>
+</footer>
+<div class="src" id="src" role="tooltip"></div>
+
+<script>
+/* ---------- símbolo ---------- */
+(function(){
+  const red=[[54,4],[64,4],[44,14],[54,14],[64,14],[74,14],[34,24],[44,24],[54,24],[64,24],[74,24],[84,24],[24,34],[34,34],[44,34],[54,34],[64,34],[74,34],[84,34],[94,34],[54,44],[64,44],[54,54],[64,54]];
+  const wh=[[34,64],[34,74],[34,84],[34,94],[34,104],[34,114],[84,64],[84,74],[84,84],[84,94],[84,104],[84,114],[44,64],[44,74],[54,74],[54,84],[64,84],[64,94],[74,94],[74,104]];
+  const r=(a,c)=>a.map(p=>`<rect x="${p[0]}" y="${p[1]}" width="10" height="10" fill="${c}"/>`).join('');
+  document.getElementById('logo').innerHTML=`<svg viewBox="0 0 128 128" width="32" height="32" role="img" aria-label="Norte">${r(red,'#F5220F')}${r(wh,'#F2F2F2')}</svg>`;
+})();
+
+/* ---------- datos sintéticos ---------- */
+const HOY=new Date('2026-11-27T12:00:00');
+const dias=d=>Math.round((new Date(d+'T12:00:00')-HOY)/864e5);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fmt=d=>{const x=new Date(d+'T12:00:00');return x.getDate()+' '+MES[x.getMonth()]};
+const SOL=n=>'S/ '+Math.round(n).toLocaleString('es-PE');
+
+const SRC={
+ 'N-0142':['Nota de visita','12 oct 2026','M. Quispe','Vende juguetes y cotillón. Casi todo el año se sostiene con la campaña de noviembre y diciembre; enero es flojo.'],
+ 'K-0031':['Registro de salida','20 nov 2026','M. Quispe','Acordamos que paga la cuota de diciembre el día 28, cuando termine su campaña. Prefiere que la visiten de 8 a 10 de la mañana, antes de abrir.'],
+ 'P-2201':['Historial de pagos','a 27 nov 2026','Sistema','12 cuotas: 11 a tiempo, 1 con 6 días de atraso (marzo).'],
+ 'C-0310':['Crédito','a 27 nov 2026','Sistema','Crédito vigente con vencimiento y renovación el 15 de diciembre.'],
+ 'N-0377':['Nota de visita','2 sep 2026','M. Quispe','Cobra todos los días en su mototaxi. Rinde más los fines de semana y suele ponerse al día entonces.'],
+ 'R-0018':['Reclamo','4 nov 2026','Atención al cliente','Reclamo abierto: el último desembolso se demoró más de lo prometido. Sin cierre registrado.'],
+ 'P-3120':['Historial de pagos','a 27 nov 2026','Sistema','Dos cuotas con atraso corto en los últimos 6 meses: 3 y 4 días.'],
+ 'C-0482':['Crédito','a 27 nov 2026','Sistema','Crédito vigente con renovación el 22 de diciembre.'],
+ 'N-0210':['Nota de visita','8 ago 2026','Analista anterior','La visito una vez al mes. Valora que le avise antes de ir.'],
+ 'E-0905':['Señal externa (simulada)','6 nov 2026','Simulación','Consulta de su historial por otra entidad hace unas 3 semanas. Señal simulada para el prototipo.'],
+ 'C-0555':['Crédito','a 27 nov 2026','Sistema','Crédito vigente con renovación el 9 de diciembre.'],
+ 'P-4001':['Historial de pagos','a 27 nov 2026','Sistema','14 meses sin atrasos.'],
+ 'K-0044':['Registro de salida','20 nov 2026','M. Quispe','Con ella conviene llamar antes de visitar. Confía en mí; con alguien nuevo tiene que haber una presentación personal.'],
+ 'P-5102':['Historial de pagos','a 27 nov 2026','Sistema','Sin atrasos en el último año.'],
+ 'C-5120':['Crédito','a 27 nov 2026','Sistema','Crédito vigente con renovación el 20 de enero.'],
+ 'N-0560':['Nota de visita','15 oct 2026','Analista anterior','Prefiere pocas visitas. Con una llamada corta le basta.'],
+ 'P-6003':['Historial de pagos','a 27 nov 2026','Sistema','En los dos últimos años sus pagos se detienen en octubre y noviembre y se retoman tras la cosecha.'],
+ 'C-6010':['Crédito','a 27 nov 2026','Sistema','Crédito vigente con renovación el 10 de febrero.'],
+ 'P-7001':['Historial de pagos','a 27 nov 2026','Sistema','24 de 24 cuotas pagadas a tiempo.'],
+ 'K-0071':['Registro de salida','20 nov 2026','M. Quispe','Prefiere que no lo busquen salvo para la renovación.'],
+ 'C-8001':['Crédito','a 27 nov 2026','Sistema','Primer crédito desembolsado hace 2 meses.']
+};
+
+const CL=[
+ {id:'rosa',nom:'Rosa Huamán',neg:'Juguetes y cotillón',saldo:12400,ren:'2026-12-15',p:.58,base:.21,tr:'PLANIFICADO',sal:'Marlene Quispe · aviso de 15 días y registro de salida hecho',reclamo:false,
+  motivo:'Renueva antes de cobrar su campaña y tiene un acuerdo verbal pendiente.',
+  claims:[['Sus ventas se concentran en la campaña de noviembre y diciembre; enero es flojo.','N-0142'],
+          ['Acordó pagar la cuota de diciembre el día 28, después de su campaña.','K-0031'],
+          ['Prefiere visitas por la mañana, entre 8 y 10, antes de abrir.','K-0031'],
+          ['Pagó 11 de 12 cuotas a tiempo; la de marzo se atrasó 6 días.','P-2201'],
+          ['Su crédito se renueva el 15 de diciembre.','C-0310']],
+  vacios:[['Persona de contacto alterna','Sin evidencia registrada']],
+  razones:['Renueva en {d} días, antes de cobrar su campaña.','Tiene un acuerdo verbal que el nuevo analista aún no conoce.','El atraso de marzo coincide con su temporada baja: se trata como pausa estacional, no como pérdida.'],
+  pref:['Visitas de 8 a 10 de la mañana.','Respeta el acuerdo del día 28.'],
+  accion:{t:'Contactar antes del 5 de diciembre, de 8 a 10 de la mañana, y confirmar que al renovar se respeta su acuerdo del día 28.',ev:['K-0031','N-0142','C-0310'],req:true}},
+ {id:'julio',nom:'Julio Vásquez',neg:'Mototaxi',saldo:9800,ren:'2026-12-22',p:.49,base:.30,tr:'ABRUPTO',sal:'No disponible · salida sin aviso, sin registro de salida',reclamo:true,
+  motivo:'Tiene un reclamo abierto y renueva pronto, sin registro de salida.',
+  claims:[['Cobra a diario y rinde más los fines de semana.','N-0377'],
+          ['Tiene un reclamo abierto por la demora de su último desembolso.','R-0018'],
+          ['Tuvo dos atrasos cortos (3 y 4 días) en los últimos 6 meses.','P-3120'],
+          ['Su crédito se renueva el 22 de diciembre.','C-0482']],
+  vacios:[['Horario preferido','Sin evidencia registrada'],['Acuerdos verbales pendientes','Sin evidencia registrada']],
+  razones:['Tiene un reclamo sin cerrar.','Renueva en {d} días.','Faltan datos que solo conocía el analista anterior.'],
+  pref:['Sin preferencias registradas todavía.'],
+  accion:{t:'Cerrar el reclamo abierto antes de hablar de renovación. Primera visita con el supervisor al tanto.',ev:['R-0018','N-0377','C-0482'],req:true}},
+ {id:'carmen',nom:'Carmen Ríos',neg:'Restaurante',saldo:15100,ren:'2026-12-09',p:.61,base:.27,tr:'ABRUPTO',sal:'No disponible · salida sin aviso, sin registro de salida',reclamo:false,
+  motivo:'Renueva en pocos días y otra entidad consultó su historial.',
+  claims:[['Su analista anterior la visitaba una vez al mes y le avisaba antes.','N-0210'],
+          ['Otra entidad consultó su historial hace unas 3 semanas (señal simulada).','E-0905'],
+          ['Lleva 14 meses sin atrasos.','P-4001'],
+          ['Su crédito se renueva el 9 de diciembre.','C-0555']],
+  vacios:[['Horario preferido','Sin evidencia registrada'],['Acuerdos verbales pendientes','Sin evidencia registrada']],
+  razones:['Renueva en {d} días.','Otra entidad consultó su historial (señal simulada).','Es buena pagadora: perderla pesa más.'],
+  pref:['Le gusta que le avisen antes de la visita.'],
+  accion:{t:'Contactar esta semana, avisando antes, y ofrecer mantener las condiciones vigentes de su línea.',ev:['N-0210','E-0905','C-0555'],req:true}},
+ {id:'luz',nom:'Luz Mendoza',neg:'Bazar',saldo:6800,ren:'2027-01-20',p:.38,base:.12,tr:'PLANIFICADO',sal:'Marlene Quispe · aviso de 15 días y registro de salida hecho',reclamo:false,
+  motivo:'Su vínculo dependía del trato personal con la analista que sale.',
+  claims:[['Conviene llamarla antes de visitar.','K-0044'],
+          ['Con un analista nuevo necesita una presentación personal.','K-0044'],
+          ['No tiene atrasos en el último año.','P-5102'],
+          ['Su crédito se renueva el 20 de enero.','C-5120']],
+  vacios:[],
+  razones:['Su relación dependía mucho de la analista que sale.','Renueva en {d} días: hay margen para presentarse con calma.'],
+  pref:['Llamada previa.','Presentación personal del nuevo analista.'],
+  accion:{t:'Pedir a Marlene una presentación personal antes de su salida y llamar a Luz antes de la primera visita.',ev:['K-0044','P-5102'],req:true}},
+ {id:'elena',nom:'Elena Cruz',neg:'Panadería',saldo:7200,ren:'2027-01-08',p:.33,base:.24,tr:'ABRUPTO',sal:'No disponible · salida sin aviso, sin registro de salida',reclamo:false,
+  motivo:'Prefiere pocas visitas: conviene no insistir.',
+  claims:[['Prefiere pocas visitas; con una llamada corta le basta.','N-0560']],
+  vacios:[['Horario preferido','Sin evidencia registrada'],['Acuerdos verbales pendientes','Sin evidencia registrada']],
+  razones:['Cambió de analista de forma abrupta.','Pide poco contacto: más visitas podrían alejarla.'],
+  pref:['Pocas visitas.','Llamada corta.'],
+  accion:{t:'Mantener sus condiciones vigentes. Sin visita: una llamada breve solo cuando se acerque la renovación.',ev:['N-0560'],req:false}},
+ {id:'pedro',nom:'Pedro Alva',neg:'Agricultor',saldo:8600,ren:'2027-02-10',p:.19,base:.17,tr:'ABRUPTO',sal:'No disponible · salida sin aviso, sin registro de salida',reclamo:false,
+  motivo:'Sus pagos se detienen cada año en esta época: es una pausa estacional.',
+  claims:[['Sus pagos se detienen en octubre y noviembre y se retoman tras la cosecha.','P-6003'],
+          ['Su crédito se renueva el 10 de febrero.','C-6010']],
+  vacios:[['Horario preferido','Sin evidencia registrada']],
+  razones:['Dos meses sin pagos, pero coincide con su cosecha de los dos años anteriores.','La regla de pausa estacional evita tratarlo como pérdida.'],
+  pref:['Sin preferencias registradas todavía.'],
+  accion:null},
+ {id:'mario',nom:'Mario Torres',neg:'Ferretería',saldo:8000,ren:'2027-02-03',p:.08,base:.07,tr:'PLANIFICADO',sal:'Marlene Quispe · aviso de 15 días y registro de salida hecho',reclamo:false,
+  motivo:'Estable, con buen historial. Sin contacto innecesario.',
+  claims:[['Pagó 24 de 24 cuotas a tiempo.','P-7001'],
+          ['Prefiere que no lo busquen salvo para la renovación.','K-0071']],
+  vacios:[],
+  razones:['Buen historial y relación estable.','Prefiere poco contacto.'],
+  pref:['Solo contacto por renovación.'],
+  accion:null},
+ {id:'hugo',nom:'Hugo Salas',neg:'Puesto de frutas',saldo:3000,ren:'2027-03-01',p:null,base:null,tr:'ABRUPTO',sal:'No disponible · salida sin aviso, sin registro de salida',reclamo:false,
+  motivo:'Cliente nuevo: aún no hay historial suficiente.',
+  claims:[['Su primer crédito se desembolsó hace 2 meses.','C-8001']],
+  vacios:[['Preferencias de atención','Sin evidencia registrada'],['Acuerdos verbales pendientes','Sin evidencia registrada'],['Estacionalidad del negocio','Sin evidencia registrada']],
+  razones:['Con 2 meses de historial no se estima un riesgo confiable.'],
+  pref:['Sin preferencias registradas todavía.'],
+  accion:null}
+];
+CL.forEach(c=>{c.p0=c.p;c.st=c.accion?'sugerida':null;c.hist=[];c.resp=null});
+
+/* ---------- estado ---------- */
+const S={route:'cartera',sel:'rosa',K:3,filtro:'todos',rol:'sup',aSel:null,esc:'base',vlog:{}};
+const $=s=>document.querySelector(s);
+const byId=id=>CL.find(c=>c.id===id);
+
+/* ---------- reglas (código determinístico) ---------- */
+const nivel=p=>p==null?'sin':p>=.45?'alto':p>=.25?'medio':'bajo';
+const NV={alto:['▲','ALTO'],medio:['◆','MEDIO'],bajo:['●','BAJO'],sin:['○','SIN DATOS']};
+const riskTag=p=>{const n=nivel(p);return `<span class="risk r-${n}"><span aria-hidden="true">${NV[n][0]}</span>${NV[n][1]}</span>`};
+const vr=c=>{if(c.p==null)return 0;let w=1;if(dias(c.ren)<=30)w*=1.2;if(c.reclamo)w*=1.1;return c.p*c.saldo*w};
+const ranking=()=>[...CL].sort((a,b)=>vr(b)-vr(a));
+const trChip=t=>`<span class="tag">${t}</span>`;
+const vacCount=c=>c.vacios.length;
+
+/* ---------- cartera ---------- */
+function renderCartera(){
+  const rk=ranking();
+  $('#kval').textContent=S.K;$('#kcount').textContent=S.K;
+  $('#tb').innerHTML=rk.filter(c=>S.filtro==='todos'||c.tr===S.filtro).map(c=>{
+    const pos=rk.indexOf(c)+1,on=pos<=S.K&&c.p!=null;
+    const sel=c.id===S.sel;
+    const ficha=vacCount(c)?`<span class="fl warn">Con ${vacCount(c)} vacío${vacCount(c)>1?'s':''}</span>`:`<span class="fl ok">Verificada</span>`;
+    return `<tr class="row ${sel?'sel':''}" data-id="${c.id}" tabindex="0" aria-label="${c.nom}">
+      <td>${on?`<span class="prio">▲ ${pos}</span>`:`<span class="prio off">${c.p==null?'—':'en espera'}</span>`}</td>
+      <td class="nm"><b>${c.nom}</b><span>${c.neg} · ${SOL(c.saldo)}</span></td>
+      <td>${trChip(c.tr)}</td>
+      <td>${riskTag(c.p)}</td>
+      <td class="why">${c.motivo}</td>
+      <td>${fmt(c.ren)}<span style="color:var(--grey)"> · ${dias(c.ren)} d</span></td>
+      <td>${ficha}</td>
+      <td>${sel?`<button class="btn btn-primary" data-go="${c.id}">Ver ficha →</button>`:`<button class="btn btn-secondary" data-go="${c.id}">Ver ficha</button>`}</td></tr>`}).join('');
+}
+
+/* ---------- ficha ---------- */
+function renderFicha(){
+  const c=byId(S.sel),idx=CL.indexOf(c);
+  const n=nivel(c.p);
+  const claimsHtml=c.claims.map(([t,r])=>`<li>${t}<button class="ref" data-ref="${r}" aria-label="Fuente ${r}">[${r}]</button></li>`).join('');
+  const vacHtml=c.vacios.map(([a,b])=>`<div class="vacio"><span class="label">Vacío</span><b>${a}</b><small>${b}</small></div>`).join('');
+  const verif=c.vacios.length?`<span class="tag warn">Con ${c.vacios.length} vacío${c.vacios.length>1?'s':''}</span>`:`<span class="tag ok">Verificada</span>`;
+  const d=dias(c.ren);
+  const riesgoBlock=c.p==null?`<div class="bignum" style="color:var(--grey)">○</div><p style="margin-top:8px">Sin datos suficientes para estimar el riesgo.</p>`:
+   `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${riskTag(c.p)}<span class="bignum">${Math.round(c.p*100)}%</span></div>
+    <p style="color:var(--ink2);margin-top:8px">Probabilidad estimada de que se desvincule en los próximos 2-3 meses.</p>
+    <div class="kv" style="margin-top:12px"><span>Si no hubiera cambio de analista</span><b>${Math.round(c.base*100)}%</b></div>
+    <div class="kv"><span>Efecto del cambio</span><b>${c.p>=c.base?'+':''}${Math.round((c.p-c.base)*100)} puntos</b></div>
+    ${c.p0!==c.p?`<div class="kv"><span>Antes de la acción</span><b>${Math.round(c.p0*100)}%</b></div>`:''}`;
+  $('#ficha').innerHTML=`
+   <div class="head"><div>
+     <span class="label">/ficha</span>
+     <h1 id="t-fichas">Lo que ya sabemos de ${c.nom.split(' ')[0]} antes de tu primera visita</h1>
+     <div class="rule-red"></div>
+     <div class="fhead">${trChip(c.tr)}${verif}<span class="label">${c.neg} · ${SOL(c.saldo)} · renueva ${fmt(c.ren)}</span></div>
+     <p style="margin-top:6px">Analista saliente: ${c.sal}.</p>
+   </div>
+   <div style="display:flex;gap:8px"><button class="btn btn-secondary" id="prev" aria-label="Cliente anterior">← Anterior</button><button class="btn btn-secondary" id="next" aria-label="Cliente siguiente">Siguiente →</button></div></div>
+   <div class="grid2">
+    <div class="card pad">
+      <span class="label">/afirmaciones con fuente</span>
+      <ul class="claims" style="margin-top:6px">${claimsHtml}</ul>
+      ${vacHtml}
+      <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-secondary" id="vbtn">Probar verificador</button>
+        <span class="note" style="margin:0">Pasa el cursor o el foco sobre una referencia para ver el registro original.</span>
+      </div>
+      <div class="vlog" id="vlog"></div>
+    </div>
+    <div>
+      <div class="card pad">
+        <span class="label">/riesgo</span>
+        <div style="margin-top:10px">${riesgoBlock}</div>
+        <ul class="reasons">${c.razones.map(r=>`<li>${r.replace('{d}',d)}</li>`).join('')}</ul>
+      </div>
+      <div class="card pad" style="margin-top:14px">
+        <span class="label">/preferencias del cliente</span>
+        <ul class="reasons">${c.pref.map(r=>`<li>${r}</li>`).join('')}</ul>
+      </div>
+      <div class="btnrow">${c.accion?`<button class="btn btn-primary" id="toact">Ver acción sugerida →</button>`:`<span class="note" style="margin:0">Sin acción sugerida: no hace falta contactar a este cliente.</span>`}</div>
+    </div>
+   </div>`;
+  $('#prev').onclick=()=>{S.sel=CL[(idx+CL.length-1)%CL.length].id;renderFicha()};
+  $('#next').onclick=()=>{S.sel=CL[(idx+1)%CL.length].id;renderFicha()};
+  $('#vbtn').onclick=()=>{
+    const bad=c.id==='julio'||c.id==='carmen'||c.id==='elena'||c.id==='hugo'||c.id==='pedro'?'Prefiere visitas los sábados por la tarde':'Tiene un familiar que decide la renovación';
+    const v=$('#vlog');v.style.display='block';
+    v.innerHTML=`<b>VERIFICADOR DE CITAS</b><br>Afirmación propuesta por el modelo: «${bad}».<br>No existe un registro fuente que la respalde. <b>RECHAZADA</b>: no entra a la ficha y el campo queda como VACÍO.<br><span style="color:var(--grey)">${c.claims.length} afirmaciones de esta ficha enlazan a un registro existente.</span>`;
+  };
+  const ta=$('#toact');if(ta)ta.onclick=()=>{S.aSel=c.id;go('aprobaciones')};
+}
+
+/* ---------- aprobaciones ---------- */
+const STEPS=['Sugerida','Aprobada','Ejecutada','Respuesta del cliente','Riesgo actualizado'];
+function stepsDone(c){
+  const s=c.st;
+  if(s==='rechazada')return {done:[1],rej:1};
+  return {done:s==='sugerida'?[0]:s==='aprobada'?[0,1]:[0,1,2,3,4],rej:-1};
+}
+function renderAprob(){
+  const list=CL.filter(c=>c.accion);
+  if(!S.aSel||!byId(S.aSel).accion)S.aSel=list[0].id;
+  const stLbl={sugerida:'Sugerida',aprobada:'Aprobada',rechazada:'Rechazada',ejecutada:'Ejecutada'};
+  $('#acts').innerHTML=list.map(c=>`<button class="act" data-a="${c.id}" aria-pressed="${c.id===S.aSel}">
+     <span><b>${c.nom}</b><small>${c.accion.req?'Requiere aprobación':'Sin aprobación requerida'}</small></span>
+     <span class="tag ${c.st==='ejecutada'?'ok':''}">${stLbl[c.st]}</span></button>`).join('');
+  const c=byId(S.aSel),a=c.accion,sd=stepsDone(c);
+  const ev=a.ev.map(r=>`<button class="ref" data-ref="${r}" style="margin:0 10px 0 0">[${r}]</button>`).join('');
+  let ctrl='';
+  if(c.st==='sugerida'){
+    ctrl=S.rol==='sup'
+     ?`<div class="btnrow"><button class="btn btn-primary" id="ap">Aprobar →</button><button class="btn btn-secondary" id="rj">Rechazar</button></div>`
+     :`<p class="note">Solo el supervisor aprueba. Cambia a Supervisor en la barra superior para revisar esta acción.</p>`;
+  }else if(c.st==='aprobada'){
+    ctrl=S.rol==='ana'
+     ?`<div class="sect"><span class="label">Registra qué pasó</span>
+        <div class="btnrow" style="margin-top:8px"><label for="resp" class="label" style="align-self:center">Respuesta del cliente</label>
+        <select id="resp"><option value="pos">Respondió bien</option><option value="neu">Neutral</option><option value="nr">No respondió</option><option value="menos">Pidió menos contacto</option></select>
+        <button class="btn btn-primary" id="ej">Registrar resultado →</button></div></div>`
+     :`<p class="note">Aprobada. Cambia a Analista para registrar la ejecución y la respuesta del cliente.</p>`;
+  }else if(c.st==='ejecutada'){
+    ctrl=`<div class="flash">Registraste el resultado. El riesgo se actualizó: ${Math.round(c.p0*100)}% → ${Math.round(c.p*100)}%, ahora ${NV[nivel(c.p)][1]}.</div>`;
+  }else if(c.st==='rechazada'){
+    ctrl=`<p class="note">El supervisor rechazó esta acción. Queda registrada y el cliente no se contacta por este motivo.</p>`;
+  }
+  const respLbl={pos:'Respondió bien',neu:'Neutral',nr:'No respondió',menos:'Pidió menos contacto'};
+  const tl=STEPS.map((s,i)=>{
+    const dn=sd.done.includes(i),rj=sd.rej===i;
+    const lab=rj?'Rechazada':s;
+    const extra=i===3&&dn?`<small>${respLbl[c.resp]}</small>`:'';
+    return `<li class="${rj?'rej':dn?'done':''}"><span class="dot" aria-hidden="true">${rj?'×':dn?'✓':''}</span>${lab}${extra}</li>`}).join('');
+  $('#apanel').innerHTML=`<div class="card pad ${c.st==='sugerida'&&S.rol==='sup'?'panel-act':''}">
+    <span class="label">/acción sugerida · ${c.nom}</span>
+    <h2 style="margin:8px 0 12px;font-size:24px">${a.t}</h2>
+    <div class="kv"><span>Motivo</span><b style="text-align:right;max-width:34ch;font-weight:400;color:var(--ink)">${c.motivo}</b></div>
+    <div class="kv"><span>Riesgo</span>${riskTag(c.p)}</div>
+    <div class="kv"><span>Evidencia citada</span><span>${ev}</span></div>
+    ${ctrl}
+    <div class="sect"><span class="label">/seguimiento</span><ul class="tl" aria-label="Estado de la acción">${tl}</ul></div>
+  </div>`;
+}
+
+/* ---------- resultados ---------- */
+const ESC={
+ cons:{n:'Conservador',t:8,c:40,e:30},
+ base:{n:'Base',t:12.3,c:55,e:40},
+ opt:{n:'Optimista',t:16,c:60,e:60}
+};
+const P={cli:250,saldo:8000};
+function calc(s){const D=P.cli*s.t/100;const ret=D*(s.c/100)*(s.e/100);return {D,ret,red:(s.c/100)*(s.e/100),saldo:ret*P.saldo}}
+function renderRes(){
+  const sug=CL.filter(c=>c.accion),ap=sug.filter(c=>c.st==='aprobada'||c.st==='ejecutada'),ej=sug.filter(c=>c.st==='ejecutada');
+  const rk=ranking().slice(0,S.K).filter(c=>c.accion);
+  const onTime=rk.filter(c=>c.st==='ejecutada').length;
+  const cual=CL.filter(c=>c.claims.length>=2&&c.pref[0].indexOf('Sin preferencias')<0).length;
+  $('#cards4').innerHTML=[
+   ['Prioritarios contactados a tiempo',`${onTime}/${rk.length}`,'De los clientes con visita esta semana. Se mueve cuando registras resultados.'],
+   ['Tiempo al primer contacto','6 d','Simulación con Norte. Sin Norte: 19 d. Supuesto a calibrar.'],
+   ['Fichas con información cualitativa',`${Math.round(cual/CL.length*100)}%`,`${cual} de ${CL.length} clientes tienen preferencias o acuerdos con fuente.`],
+   ['Acciones ejecutadas',ap.length?`${Math.round(ej.length/ap.length*100)}%`:'—',`${ej.length} ejecutadas de ${ap.length} aprobadas.`]
+  ].map(m=>`<div class="card pad metric"><span class="label">${m[0]}</span><div class="bignum">${m[1]}</div><p>${m[2]}</p></div>`).join('');
+  $('#scn').innerHTML=Object.entries(ESC).map(([k,v])=>`<button class="chip" data-s="${k}" aria-pressed="${k===S.esc}">${v.n}</button>`).join('');
+  const s=ESC[S.esc];
+  $('#fields').innerHTML=[['t','Desvinculación base (%)'],['c','Cobertura de alto riesgo (%)'],['e','Efectividad del contacto (%)']].map(f=>
+    `<div class="field"><label for="f-${f[0]}">${f[1]}</label><input id="f-${f[0]}" type="number" step="0.1" min="0" max="100" value="${s[f[0]]}" data-k="${f[0]}"></div>`).join('')+
+    `<div class="field"><span style="color:var(--ink2)">Clientes · saldo medio</span><b class="mono">${P.cli} · ${SOL(P.saldo)}</b></div>`;
+  drawSim();
+}
+function drawSim(){
+  const s=ESC[S.esc],r=calc(s);
+  const rows=Object.entries(ESC).map(([k,v])=>{const x=calc(v);return `<tr><td>${k===S.esc?'<b class="hl">▸ </b>':''}${v.n}</td><td>${Math.round(x.red*100)}%</td><td>${x.ret.toFixed(1)}</td><td>${SOL(x.saldo/1000).replace('S/ ','S/ ')}k</td></tr>`}).join('');
+  $('#simout').innerHTML=`
+   <div class="hbar"><div class="t"><span>Clientes que se desvincularían sin Norte</span><b>${r.D.toFixed(1)}</b></div><div class="b"><i style="width:100%;background:var(--grey)"></i></div></div>
+   <div class="hbar"><div class="t"><span>Con Norte</span><b>${(r.D-r.ret).toFixed(1)}</b></div><div class="b"><i style="width:${(r.D-r.ret)/r.D*100}%;background:var(--ink)"></i></div></div>
+   <div class="hbar"><div class="t"><span>Clientes retenidos</span><b class="hl">${r.ret.toFixed(1)}</b></div><div class="b"><i style="width:${r.ret/r.D*100}%;background:var(--red)"></i></div></div>
+   <div style="display:flex;gap:28px;flex-wrap:wrap;margin:18px 0 6px"><div><span class="label">Baja la desvinculación</span><div class="bignum">${Math.round(r.red*100)}%</div></div><div><span class="label">Saldo preservado</span><div class="bignum">≈ S/ ${Math.round(r.saldo/1000)}k</div></div></div>
+   <p class="note">Retenidos = clientes × desvinculación base × cobertura de los de alto riesgo × efectividad del contacto. El saldo preservado no es ingreso: falta restar margen y costo de la intervención. Son simulaciones, no proyecciones de Caja.</p>
+   <table class="sc" style="margin-top:14px"><thead><tr><th>Escenario</th><th>Baja desvinc.</th><th>Retenidos</th><th>Saldo preservado</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ---------- móvil ---------- */
+function renderMovil(){
+  const c=byId('rosa');
+  $('#phone').innerHTML=`<div class="bar2"><span class="label" style="color:var(--ink)">Norte</span><span class="tag dash">Maqueta</span></div>
+   <span class="prio">▲ 2 · ${riskTag(c.p)}</span>
+   <h3 style="margin:10px 0 2px">${c.nom}</h3>
+   <p class="mini" style="color:var(--ink2)">${c.neg} · renueva ${fmt(c.ren)}</p>
+   <div class="card pad" style="margin-top:12px"><span class="label">Antes de entrar</span>
+    <ul class="claims mini" style="margin-top:4px">
+      <li style="padding:10px 0">Pagará la cuota de diciembre el día 28.<button class="ref" data-ref="K-0031">[K-0031]</button></li>
+      <li style="padding:10px 0">Prefiere visitas de 8 a 10 de la mañana.<button class="ref" data-ref="K-0031">[K-0031]</button></li>
+    </ul></div>
+   <button class="btn btn-primary mbtn" type="button">Registrar visita →</button>
+   <button class="btn btn-secondary mbtn" type="button">Ver ficha completa</button>
+   <p class="note" style="text-align:center">Maqueta · datos sintéticos</p>`;
+}
+
+/* ---------- ruteo ---------- */
+function go(r){location.hash=r;if(location.hash.slice(1)===r)show()}
+function show(){
+  const r=(location.hash.slice(1)||'cartera');
+  S.route=['cartera','fichas','aprobaciones','resultados','movil'].includes(r)?r:'cartera';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+S.route));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.r===S.route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  ({cartera:renderCartera,fichas:renderFicha,aprobaciones:renderAprob,resultados:renderRes,movil:renderMovil})[S.route]();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,tr.row');if(!t)return;
+  if(t.dataset.go){e.stopPropagation();S.sel=t.dataset.go;go('fichas');return}
+  if(t.matches('tr.row')){S.sel=t.dataset.id;renderCartera();return}
+  if(t.dataset.f){S.filtro=t.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b===t));renderCartera();return}
+  if(t.dataset.a){S.aSel=t.dataset.a;renderAprob();return}
+  if(t.dataset.s){S.esc=t.dataset.s;renderRes();return}
+  if(t.id==='r-sup'||t.id==='r-ana'){S.rol=t.id==='r-sup'?'sup':'ana';$('#r-sup').setAttribute('aria-pressed',S.rol==='sup');$('#r-ana').setAttribute('aria-pressed',S.rol==='ana');if(S.route==='aprobaciones')renderAprob();return}
+  const c=byId(S.aSel);
+  if(t.id==='ap'){c.st='aprobada';renderAprob();return}
+  if(t.id==='rj'){c.st='rechazada';renderAprob();return}
+  if(t.id==='ej'){
+    const v=$('#resp').value;c.resp=v;c.st='ejecutada';
+    const f={pos:.5,neu:.85,nr:1.05,menos:.9}[v];c.p=Math.min(.95,c.p*f);
+    if(v==='menos')c.pref=[...c.pref,'Pidió menos contacto (registrado hoy).'];
+    renderAprob();return}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.row')){e.preventDefault();S.sel=e.target.dataset.id;renderCartera()}});
+$('#k').addEventListener('input',e=>{S.K=+e.target.value;renderCartera()});
+document.addEventListener('input',e=>{
+  if(e.target.matches('#fields input')){const v=parseFloat(e.target.value);if(!isNaN(v)){ESC[S.esc][e.target.dataset.k]=Math.max(0,Math.min(100,v));drawSim()}}
+});
+
+/* tooltip de fuente */
+const tip=$('#src');
+function showTip(el){
+  const r=SRC[el.dataset.ref];if(!r)return;
+  tip.innerHTML=`<span class="label">${el.dataset.ref} · ${r[0]} · ${r[1]} · ${r[2]}</span><q>${r[3]}</q>`;
+  tip.style.display='block';
+  const b=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=Math.min(b.left,innerWidth-w-12),y=b.bottom+8;if(y+h>innerHeight-8)y=b.top-h-8;
+  tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';
+}
+const hideTip=()=>{tip.style.display='none'};
+['mouseover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('.ref');if(el)showTip(el)}));
+['mouseout','focusout'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.ref'))hideTip()}));
+document.addEventListener('scroll',hideTip,true);
+
+show();
+</script>
+</body>
+</html>
